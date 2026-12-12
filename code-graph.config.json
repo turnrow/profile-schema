@@ -1,0 +1,42 @@
+{
+  "title": "Profile Schema",
+  "subtitle": "One JSON source of truth for a person's professional record, rendered to many formats. The command line and the package's entry call the library; audiences, releases and write-back decide who sees and who may change a person's record.",
+  "extract": {
+    "seeds": [
+      "bin",
+      "index.mjs",
+      "lib",
+      "scripts"
+    ],
+    "tests": "^test/"
+  },
+  "arrange": {
+    "lanes": [
+      {
+        "name": "Entry",
+        "sub": "the command line, the package entry and maintenance scripts",
+        "match": [
+          "^bin/",
+          "^index\\.mjs$",
+          "^scripts/"
+        ]
+      },
+      {
+        "name": "Directory and org chart",
+        "sub": "directory sync and organisation charts",
+        "match": [
+          "^lib/(directory|orgchart)/"
+        ]
+      },
+      {
+        "name": "Library",
+        "sub": "validation, conversion, audiences, releases and the rest",
+        "match": [
+          "^lib/"
+        ]
+      }
+    ],
+    "rule": "down"
+  },
+  "curation": "code-graph/curation.json"
+}
