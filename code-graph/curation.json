@@ -1,0 +1,118 @@
+{
+  "_meta": {
+    "note": "A small description file (light setup): the four modules that decide who sees and who can change a person's record, written from reading each in full on 2026-12-11. Entries carry curated_hash."
+  },
+  "lib/audience.mjs": {
+    "depth": "full",
+    "summary": "Resolves who an audience is today and decides whether a verified requester qualifies, for reading or for writing back.",
+    "character": "Pure policy over the profile; no cryptography.",
+    "what": "Resolves an audience to the organizations and work entries it covers on a date (relation current, former or any; expiry, including on separation), and checks a requester the application has already verified: an accepted method, write-back allowed, and a domain live today for a bound organization, a parent or a successor. Also says who is authoritative for each write-back field.",
+    "why": "Who may see or correct a person's record must follow their actual employment history, not a static list.",
+    "ux": "A former employer stops receiving updates when the job ends; an email domain alone never lets anyone write back.",
+    "when": "Before every release and every write-back.",
+    "if_broken": "The wrong organization receives a person's record, or can change it.",
+    "detect": "test/ covers audiences and requester checks.",
+    "gotchas": [
+      {
+        "kind": "convention",
+        "text": "This enforces policy, not proof: the caller must already have verified the requester's token, DNS record or signature before calling checkRequester.",
+        "where": "checkRequester",
+        "line": 106
+      },
+      {
+        "kind": "risk",
+        "severity": "medium",
+        "text": "Any subdomain of an organization's live domain qualifies (domain.endsWith('.'+d)), so whoever can prove control of a subdomain, such as a vendor's CNAME under the employer's domain, can speak for the employer.",
+        "where": "matches",
+        "line": 133
+      }
+    ],
+    "curated_hash": "a6401fb29976eb0b240a48871df0fe9082cc4101"
+  },
+  "lib/writeback.mjs": {
+    "depth": "full",
+    "summary": "Applies an employer's SCIM corrections as cited claims, accepting only what the employer is authoritative for.",
+    "character": "A pure transform that returns a new, validated profile.",
+    "what": "Refuses an unverified or ineligible requester, reads the SCIM fields it understands, rejects malformed values, sends person fields back as suggestions, accepts employer-authoritative values on unlocked entries (keeping the old value as a claim), and leaves everything else for review with an open question. The result must validate.",
+    "why": "An employer's system of record is authoritative for some facts and never for others, and nothing is overwritten without leaving the previous value behind.",
+    "ux": "A person sees what their employer changed, and what it only suggested.",
+    "when": "When an employer's system sends a write-back.",
+    "if_broken": "An employer silently rewrites a person's record, or valid corrections are lost.",
+    "detect": "test/ covers write-back.",
+    "gotchas": [
+      {
+        "kind": "convention",
+        "text": "Every accepted change keeps the previous value as a claim with a citation; never set a field without that.",
+        "where": "claims",
+        "line": 128
+      },
+      {
+        "kind": "convention",
+        "text": "The returned profile must validate; a write-back that would make it invalid throws.",
+        "where": "validateProfile",
+        "line": 164
+      }
+    ],
+    "curated_hash": "400e3fc53819980a19afe17b3ba046dcb9ed4baa"
+  },
+  "lib/release.mjs": {
+    "depth": "full",
+    "summary": "Builds what one audience may receive, in a chosen format, with a consent receipt.",
+    "character": "A scoping transform plus a receipt; refuses without the subject's consent.",
+    "what": "Requires the subject's consent and, for open audiences, a verified named requester; copies only granted person fields and the entries an audience is named on, bound to, or granted by section and visibility; drops others' words without consent and trims them to their consent scope; carries only the organizations, places, sources and people the released items refer to; and returns the payload, its hash and a consent receipt.",
+    "why": "A release hands a person's data to someone else, so what goes must be exactly what the person allowed.",
+    "ux": "A person releases a record to an employer or client and gets a receipt saying what was shared.",
+    "when": "On every release.",
+    "if_broken": "More of a person's record reaches a recipient than they allowed.",
+    "detect": "test/ covers releases and scoping.",
+    "gotchas": [
+      {
+        "kind": "convention",
+        "text": "A release is refused unless meta.subjectConsent.given is true.",
+        "where": "subjectConsent",
+        "line": 141
+      },
+      {
+        "kind": "risk",
+        "severity": "medium",
+        "text": "The profiles grant releases every linked profile not marked private, whatever other visibility it carries, so a profile limited to some other audience level reaches any audience granted 'profiles'.",
+        "where": "profiles",
+        "line": 25
+      },
+      {
+        "kind": "convention",
+        "text": "A release always names its subject, even when the audience's grants don't include the name.",
+        "where": "name",
+        "line": 46
+      }
+    ],
+    "curated_hash": "38b875eb25415462b10adfaab0a5a9cd93138257"
+  },
+  "lib/directory/api.mjs": {
+    "depth": "full",
+    "summary": "Directory connectors (Google, Entra, Okta, OneLogin) and the executor that applies an approved change set through them.",
+    "character": "Request builders per directory and one guarded executor; tokens never logged.",
+    "what": "Each connector maps profile fields to a directory's attributes and builds read and write requests. applyChangeSet runs only the change set whose sha256 the approver named, no older than seven days, re-reads each user and sends a field only if the directory still holds the approved 'from' value, stops at the first error, logs every step without tokens, and returns a rollback change set.",
+    "why": "Changing a company's directory needs the exact approved change, applied against the state the approver saw, with a way back.",
+    "ux": "An administrator approves a diff and applies it, and can roll it back.",
+    "when": "When a directory sync is applied.",
+    "if_broken": "Directories receive unapproved or stale changes.",
+    "detect": "test/ covers planning, approval and apply.",
+    "gotchas": [
+      {
+        "kind": "convention",
+        "text": "Nothing is sent unless the approved hash matches the change set exactly.",
+        "where": "approved",
+        "line": 88
+      },
+      {
+        "kind": "risk",
+        "severity": "low",
+        "text": "A photo is sent before the user's main update; if the main update then fails, the photo has already changed but is neither logged as applied nor in the rollback.",
+        "where": "also",
+        "line": 120
+      }
+    ],
+    "curated_hash": "d35275e2da1bffc98a2dff8ee66de9c6cc5fef40"
+  }
+}
