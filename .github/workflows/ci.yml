@@ -116,7 +116,7 @@ jobs:
     name: Code graph descriptions are current
     permissions:
       contents: read
-    uses: turnrow/code-graph/.github/workflows/check.yml@27af16a5433beef0219d864d804ae4d7f1bc7c31
+    uses: turnrow/code-graph/.github/workflows/check.yml@635098cb45ad9fa0b0fc447ddb2e288263de2729
     with:
-      code-graph-ref: 27af16a5433beef0219d864d804ae4d7f1bc7c31
+      code-graph-ref: 635098cb45ad9fa0b0fc447ddb2e288263de2729
       metadata: false

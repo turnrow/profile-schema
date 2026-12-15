@@ -1,7 +1,7 @@
 {
   "extraKnownMarketplaces": {
     "turnrow-code-graph": {
-      "source": { "source": "github", "repo": "turnrow/code-graph", "ref": "27af16a5433beef0219d864d804ae4d7f1bc7c31" }
+      "source": { "source": "github", "repo": "turnrow/code-graph", "ref": "635098cb45ad9fa0b0fc447ddb2e288263de2729" }
     }
   },
   "enabledPlugins": { "turnrow-code-graph@turnrow-code-graph": true }
