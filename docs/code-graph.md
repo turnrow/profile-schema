@@ -31,7 +31,7 @@ Never commit the generated HTML.
 
 Each description carries the `curated_hash` (git blob hash) of the file it describes. When you
 change a described file, update its entry and its hash (`git hash-object <file>`) in the same pull
-request. Otherwise the `code-graph` job in `ci.yml` reports it stale. The job also fails when a
+request. Otherwise the `code-graph` job in `code-graph.yml` reports it stale. The job also fails when a
 gotcha's `where` no longer appears at or above the line it cites.
 
-To move the pin, change the SHA in `.claude/settings.json` and both places in `ci.yml` together.
+To move the pin, change the SHA in `.claude/settings.json` and both places in `code-graph.yml` together.
