@@ -1,0 +1,41 @@
+name: code-graph
+
+# The code graph's descriptions must match the code they describe (docs/code-graph.md).
+# The reusable workflow is pinned to a commit of the public turnrow/code-graph.
+#
+# Its own workflow so it can run only when it has something to check: a pull
+# request that changes the code it describes, its descriptions or config, the
+# pin, or a document the in-file metadata cites. Any other pull request starts
+# no runner, and a newer push cancels the run before it (GitHub Actions minutes,
+# 2026-12-17). It never ran as a required check, so a skipped run blocks nothing.
+on:
+  pull_request:
+    paths:
+      - 'bin/**'
+      - 'index.mjs'
+      - 'lib/**'
+      - 'scripts/**'
+      - 'test/**'
+      - 'package.json'
+      - '.github/workflows/code-graph.yml'
+      - '.claude/settings.json'
+      - 'code-graph.config.json'
+      - 'code-graph/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: code-graph-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code-graph:
+    name: Code graph descriptions are current
+    permissions:
+      contents: read
+    uses: turnrow/code-graph/.github/workflows/check.yml@635098cb45ad9fa0b0fc447ddb2e288263de2729
+    with:
+      code-graph-ref: 635098cb45ad9fa0b0fc447ddb2e288263de2729
+      metadata: false

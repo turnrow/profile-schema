@@ -109,14 +109,3 @@ jobs:
             pdf-out/
             verapdf-report.xml
           if-no-files-found: warn
-
-  # The code graph's descriptions must match the code they describe (docs/code-graph.md).
-  # The reusable workflow is pinned to a commit of the public turnrow/code-graph.
-  code-graph:
-    name: Code graph descriptions are current
-    permissions:
-      contents: read
-    uses: turnrow/code-graph/.github/workflows/check.yml@635098cb45ad9fa0b0fc447ddb2e288263de2729
-    with:
-      code-graph-ref: 635098cb45ad9fa0b0fc447ddb2e288263de2729
-      metadata: false
